@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>Runeshape Lens</AssemblyName>
+    <Product>Runeshape Lens</Product>
+    <Version>1.0.0</Version>
+    <Description>Manual reward prices, carry effects and Expedition ratings for Path of Exile 2.</Description>
+    <ApplicationIcon>lens.ico</ApplicationIcon>
+    <RootNamespace>RuneshapeLens</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <DebugType>embedded</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=/_/RuneshapeLens</PathMap>
+    <NativePath>$(MSBuildProjectDirectory)\obj\native</NativePath>
+    <OcrLibrary>$(NativePath)\tess-build\bin\libtesseract55.dll</OcrLibrary>
+    <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true' and '$(PublishSingleFile)' == 'true'">true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="recipes.json" LogicalName="recipes.json" />
+    <Compile Remove="Checks/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LensRuntime)' != ''">
+    <KnownFrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms"
+                             LatestRuntimeFrameworkVersion="$(LensRuntime)" />
+    <KnownAppHostPack Update="Microsoft.NETCore.App" AppHostPackVersion="$(LensRuntime)" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(OcrLibrary)')">
+    <EmbeddedResource Include="$(NativePath)\eng.traineddata" LogicalName="eng.traineddata" />
+    <Content Include="$(OcrLibrary)" Link="libtesseract55.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(NativePath)\Notices.txt')">
+    <EmbeddedResource Include="$(NativePath)\Notices.txt" LogicalName="Notices.txt" />
+  </ItemGroup>
+  <Target Name="CheckPortableFiles" BeforeTargets="PrepareForPublish" Condition="'$(SelfContained)' == 'true'">
+    <Error Condition="!Exists('$(OcrLibrary)') or !Exists('$(NativePath)\eng.traineddata') or !Exists('$(NativePath)\Notices.txt')"
+           Text="Run Build-Portable.ps1 to prepare the offline reader and notices." />
+  </Target>
+</Project>
